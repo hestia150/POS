@@ -19,6 +19,7 @@ const products = [
 const state = {
     cart: JSON.parse(localStorage.getItem("cart")) || [],
     category: CATEGORY_ALL,
+    condition: "all",
     search: ""
 };
 
@@ -37,6 +38,15 @@ const lowStockCount = document.getElementById("lowStockCount");
 const expiryAlertCount = document.getElementById("expiryAlertCount");
 const healthyStockCount = document.getElementById("healthyStockCount");
 const categoryButtons = document.querySelectorAll(".pill");
+const inventoryButtons = document.querySelectorAll(".inventory-alert");
+
+state.cart = state.cart
+    .map((item) => {
+        const product = products.find((productItem) => productItem.id === item.id);
+        if (!product || product.stock <= 0) return null;
+        return { ...product, qty: Math.min(item.qty, product.stock) };
+    })
+    .filter(Boolean);
 
 function formatMoney(value) {
     return `${value.toLocaleString()} ကျပ်`;
@@ -78,6 +88,31 @@ function getExpiryInfo(expiryDate) {
     return { className: "expiry-ok", icon: "✓", label: "သက်တမ်းကောင်း" };
 }
 
+function hasExpiryAlert(product) {
+    const expiryInfo = getExpiryInfo(product.expiryDate);
+    return expiryInfo.className === "expiry-expired" || expiryInfo.className === "expiry-soon";
+}
+
+function isHealthyProduct(product) {
+    return product.stock > 10 && !hasExpiryAlert(product);
+}
+
+function matchesCondition(product) {
+    if (state.condition === "low") {
+        return product.stock <= 10;
+    }
+
+    if (state.condition === "expiry") {
+        return hasExpiryAlert(product);
+    }
+
+    if (state.condition === "healthy") {
+        return isHealthyProduct(product);
+    }
+
+    return true;
+}
+
 function getReceiptNumber() {
     const today = new Date();
     const datePart = today.toISOString().slice(0, 10).replaceAll("-", "");
@@ -90,15 +125,8 @@ function saveCart() {
 
 function updateInventorySummary() {
     const lowStock = products.filter((product) => product.stock <= 10).length;
-    const expiryAlerts = products.filter((product) => {
-        const expiryInfo = getExpiryInfo(product.expiryDate);
-        return expiryInfo.className === "expiry-expired" || expiryInfo.className === "expiry-soon";
-    }).length;
-    const healthy = products.filter((product) => {
-        const expiryInfo = getExpiryInfo(product.expiryDate);
-        const hasExpiryAlert = expiryInfo.className === "expiry-expired" || expiryInfo.className === "expiry-soon";
-        return product.stock > 10 && !hasExpiryAlert;
-    }).length;
+    const expiryAlerts = products.filter(hasExpiryAlert).length;
+    const healthy = products.filter(isHealthyProduct).length;
 
     lowStockCount.textContent = `⚠ စတော့နည်း: ${lowStock} မျိုး`;
     expiryAlertCount.textContent = `⚠ သက်တမ်းကုန်/နီး: ${expiryAlerts} မျိုး`;
@@ -112,8 +140,9 @@ function displayProducts() {
         const matchesSearch =
             product.name.toLowerCase().includes(query) ||
             product.category.toLowerCase().includes(query);
+        const matchesStatus = matchesCondition(product);
 
-        return matchesCategory && matchesSearch;
+        return matchesCategory && matchesSearch && matchesStatus;
     });
 
     productGrid.innerHTML = "";
@@ -150,7 +179,21 @@ function addToCart(productId) {
 
     if (!product) return;
 
+    if (product.stock <= 0) {
+        alert(`${product.name} စတော့ကုန်နေပါသည်။ ဘောင်ချာထဲသို့ ထည့်၍မရပါ။`);
+        return;
+    }
+
+    if (product.stock <= 10) {
+        alert(`${product.name} စတော့နည်းနေပါသည်။ လက်ကျန် ${product.stock} ခုသာ ရှိပါသည်။`);
+    }
+
     if (cartItem) {
+        if (cartItem.qty >= product.stock) {
+            alert(`${product.name} လက်ကျန်စတော့ထက် ပိုထည့်၍မရပါ။`);
+            return;
+        }
+
         cartItem.qty += 1;
     } else {
         state.cart.push({ ...product, qty: 1 });
@@ -161,8 +204,14 @@ function addToCart(productId) {
 
 function updateQty(productId, change) {
     const cartItem = state.cart.find((item) => item.id === productId);
+    const product = products.find((item) => item.id === productId);
 
-    if (!cartItem) return;
+    if (!cartItem || !product) return;
+
+    if (change > 0 && cartItem.qty >= product.stock) {
+        alert(`${product.name} လက်ကျန်စတော့ထက် ပိုထည့်၍မရပါ။`);
+        return;
+    }
 
     cartItem.qty += change;
 
@@ -260,6 +309,22 @@ categoryButtons.forEach((button) => {
         categoryButtons.forEach((item) => item.classList.remove("active"));
         button.classList.add("active");
         state.category = button.dataset.category;
+        displayProducts();
+    });
+});
+
+inventoryButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+        const nextCondition = button.dataset.condition;
+        const isActive = button.classList.contains("active");
+
+        inventoryButtons.forEach((item) => item.classList.remove("active"));
+        state.condition = isActive ? "all" : nextCondition;
+
+        if (!isActive) {
+            button.classList.add("active");
+        }
+
         displayProducts();
     });
 });

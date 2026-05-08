@@ -100,9 +100,22 @@ input {
 
 .inventory-alert {
     padding: 7px 10px;
+    border: 1px solid transparent;
     border-radius: 8px;
     font-size: 12px;
     font-weight: 700;
+    cursor: pointer;
+    transition: box-shadow 160ms ease, transform 160ms ease;
+}
+
+.inventory-alert:hover,
+.inventory-alert.active {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 16px rgba(31, 41, 51, 0.08);
+}
+
+.inventory-alert.active {
+    outline: 3px solid rgba(23, 138, 82, 0.18);
 }
 
 .stock-alert {
