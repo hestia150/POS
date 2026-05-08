@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacy POS System</title>
+    <link rel="stylesheet" href="design.css"> <!-- CSS ဖိုင်ချိတ်ခြင်း -->
+</head>
+<body>
+
+    <div class="product-panel">
+        <input type="text" class="search-box" placeholder="ဆေးအမည်ဖြင့် ရှာဖွေပါ...">
+        <div class="product-grid" id="productGrid">
+            <!-- JavaScript ကနေ ဆေးစာရင်းတွေ ဒီထဲထည့်ပေးပါမယ် -->
+        </div>
+    </div>
+
+    <div class="billing-panel">
+        <h2>လက်ရှိဝယ်ယူမှု</h2>
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>ဆေးအမည်</th>
+                    <th>ခုရေ</th>
+                    <th>ဈေးနှုန်း</th>
+                </tr>
+            </thead>
+            <tbody id="cartItems"></tbody>
+        </table>
+
+        <div class="total-section">
+            <div class="total-row">
+                <span>စုစုပေါင်း -</span>
+                <span id="totalAmount">0 MMK</span>
+            </div>
+            <button class="checkout-btn" onclick="checkout()">ငွေသိမ်းမည် (Print)</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script> <!-- JS ဖိုင်ချိတ်ခြင်း -->
+</body>
+</html>

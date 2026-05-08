@@ -1,0 +1,21 @@
+* { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+body { background-color: #f0f2f5; margin: 0; display: flex; height: 100vh; }
+
+/* Left Side: Product List */
+.product-panel { flex: 2; padding: 20px; overflow-y: auto; border-right: 2px solid #ddd; }
+.search-box { width: 100%; padding: 12px; margin-bottom: 20px; border-radius: 8px; border: 1px solid #ccc; font-size: 16px; }
+.product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; }
+.product-card { background: white; padding: 15px; border-radius: 10px; text-align: center; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.1); transition: 0.2s; }
+.product-card:hover { transform: translateY(-5px); border: 2px solid #28a745; }
+.product-price { color: #28a745; font-weight: bold; }
+
+/* Right Side: Billing */
+.billing-panel { flex: 1; background: white; display: flex; flex-direction: column; padding: 20px; }
+.cart-table { width: 100%; border-collapse: collapse; flex-grow: 1; }
+.cart-table th { text-align: left; border-bottom: 2px solid #eee; padding: 10px; }
+.cart-table td { padding: 10px; border-bottom: 1px solid #eee; }
+
+.total-section { border-top: 2px solid #eee; padding-top: 20px; }
+.total-row { display: flex; justify-content: space-between; font-size: 1.5rem; font-weight: bold; color: #d9534f; }
+.checkout-btn { width: 100%; background: #28a745; color: white; border: none; padding: 15px; border-radius: 8px; font-size: 18px; margin-top: 20px; cursor: pointer; }
+.checkout-btn:hover { background: #218838; }
