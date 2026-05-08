@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120" role="img" aria-label="Vitamins">
+  <rect width="160" height="120" rx="18" fill="#fefce8"/>
+  <circle cx="78" cy="60" r="38" fill="#facc15"/>
+  <circle cx="78" cy="60" r="28" fill="#ffffff"/>
+  <path d="M62 49l14 28 22-40" fill="none" stroke="#ca8a04" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="118" cy="35" r="10" fill="#fb923c"/>
+  <circle cx="35" cy="82" r="8" fill="#22c55e"/>
+</svg>

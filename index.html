@@ -4,39 +4,97 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pharmacy POS System</title>
-    <link rel="stylesheet" href="design.css"> <!-- CSS ဖိုင်ချိတ်ခြင်း -->
+    <link rel="stylesheet" href="design.css">
 </head>
 <body>
-
-    <div class="product-panel">
-        <input type="text" class="search-box" placeholder="ဆေးအမည်ဖြင့် ရှာဖွေပါ...">
-        <div class="product-grid" id="productGrid">
-            <!-- JavaScript ကနေ ဆေးစာရင်းတွေ ဒီထဲထည့်ပေးပါမယ် -->
-        </div>
-    </div>
-
-    <div class="billing-panel">
-        <h2>လက်ရှိဝယ်ယူမှု</h2>
-        <table class="cart-table">
-            <thead>
-                <tr>
-                    <th>ဆေးအမည်</th>
-                    <th>ခုရေ</th>
-                    <th>ဈေးနှုန်း</th>
-                </tr>
-            </thead>
-            <tbody id="cartItems"></tbody>
-        </table>
-
-        <div class="total-section">
-            <div class="total-row">
-                <span>စုစုပေါင်း -</span>
-                <span id="totalAmount">0 MMK</span>
+    <div class="main-container">
+        <section class="product-panel" aria-label="ကုန်ပစ္စည်းများ">
+            <div class="header-tools">
+                <input
+                    type="search"
+                    class="search-box"
+                    id="searchBox"
+                    placeholder="ဆေးအမည် (သို့) အမျိုးအစားဖြင့် ရှာဖွေပါ"
+                    autocomplete="off"
+                >
+                <div class="category-pills" aria-label="ကုန်ပစ္စည်း အမျိုးအစားများ">
+                    <button class="pill active" type="button" data-category="အားလုံး">အားလုံး</button>
+                    <button class="pill" type="button" data-category="ဖျားနာ">ဖျားနာ</button>
+                    <button class="pill" type="button" data-category="ဗီတာမင်">ဗီတာမင်</button>
+                    <button class="pill" type="button" data-category="ပဋိဇီဝဆေး">ပဋိဇီဝဆေး</button>
+                    <button class="pill" type="button" data-category="အထွေထွေ">အထွေထွေ</button>
+                </div>
+                <div class="inventory-alerts" aria-label="စတော့နှင့် သက်တမ်း သတိပေးချက်များ">
+                    <span class="inventory-alert stock-alert" id="lowStockCount">⚠ စတော့နည်း: ၀ မျိုး</span>
+                    <span class="inventory-alert expiry-alert" id="expiryAlertCount">⚠ သက်တမ်းကုန်/နီး: ၀ မျိုး</span>
+                    <span class="inventory-alert healthy-alert" id="healthyStockCount">✓ အခြေအနေကောင်း: ၀ မျိုး</span>
+                </div>
             </div>
-            <button class="checkout-btn" onclick="checkout()">ငွေသိမ်းမည် (Print)</button>
-        </div>
+            <div class="product-grid" id="productGrid"></div>
+        </section>
+
+        <aside class="billing-panel" aria-label="လက်ရှိဘောင်ချာ">
+            <div class="bill-header">
+                <div>
+                    <p class="eyebrow">ဆေးဆိုင် POS</p>
+                    <h1>လက်ရှိရောင်းချမှု</h1>
+                </div>
+                <span id="dateTime"></span>
+            </div>
+
+            <div class="receipt-card">
+                <div class="receipt-top">
+                    <strong>Lwin Family ဆေးဆိုင်</strong>
+                    <span>အမှတ်ဘာညာ ဘာညာ။ ပျဉ်းမနားမြို့</span>
+                    <span>ဖုန်း: 09 431 422 56</span>
+                </div>
+
+                <div class="receipt-meta">
+                    <span>ဘောင်ချာနံပါတ်</span>
+                    <strong id="receiptNo"></strong>
+                </div>
+
+                <div class="cart-container">
+                    <table class="cart-table">
+                        <thead>
+                            <tr>
+                                <th>ပစ္စည်း</th>
+                                <th>ခုရေ</th>
+                                <th>ဈေးနှုန်း</th>
+                                <th>စုစုပေါင်း</th>
+                                <th class="action-col">လုပ်ဆောင်ရန်</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cartItems"></tbody>
+                    </table>
+                    <p class="empty-cart" id="emptyCart">ပစ္စည်း မထည့်ရသေးပါ။</p>
+                </div>
+
+                <div class="summary-section">
+                    <div class="summary-line">
+                        <span>ကျသင့်ငွေ</span>
+                        <strong id="subtotalAmount">0 ကျပ်</strong>
+                    </div>
+                    <div class="summary-line">
+                        <span>အခွန်</span>
+                        <strong id="taxAmount">0 ကျပ်</strong>
+                    </div>
+                    <div class="summary-line total-line">
+                        <span>စုစုပေါင်း</span>
+                        <strong id="totalAmount">0 ကျပ်</strong>
+                    </div>
+                </div>
+
+                <p class="receipt-note">ဝယ်ယူအားပေးမှုအတွက် ကျေးဇူးတင်ပါသည်။</p>
+            </div>
+
+            <div class="bill-actions">
+                <button class="secondary-btn" type="button" id="clearCartBtn">ရှင်းမည်</button>
+                <button class="checkout-btn" type="button" id="checkoutBtn">ဘောင်ချာထုတ်မည်</button>
+            </div>
+        </aside>
     </div>
 
-    <script src="script.js"></script> <!-- JS ဖိုင်ချိတ်ခြင်း -->
+    <script src="script.js"></script>
 </body>
 </html>

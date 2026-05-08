@@ -1,58 +1,275 @@
+const TAX_RATE = 0;
+const CATEGORY_ALL = "အားလုံး";
+
 const products = [
-    { id: 1, name: 'Paracetamol', price: 500 },
-    { id: 2, name: 'Decolgen', price: 1200 },
-    { id: 3, name: 'Amoxicillin', price: 2500 },
-    { id: 4, name: 'Vitamin C', price: 800 },
-    { id: 5, name: 'Biogesic', price: 600 },
-    { id: 6, name: 'Cough Syrup', price: 3500 }
+    { id: 1, name: "Paracetamol", price: 500, category: "ဖျားနာ", stock: 120, expiryDate: "2027-02-18", image: "assets/tablets.svg" },
+    { id: 2, name: "Decolgen", price: 1200, category: "ဖျားနာ", stock: 8, expiryDate: "2026-08-12", image: "assets/capsules.svg" },
+    { id: 3, name: "Amoxicillin", price: 2500, category: "ပဋိဇီဝဆေး", stock: 24, expiryDate: "2026-05-21", image: "assets/capsules.svg" },
+    { id: 4, name: "Vitamin C", price: 800, category: "ဗီတာမင်", stock: 76, expiryDate: "2027-01-08", image: "assets/vitamins.svg" },
+    { id: 5, name: "Biogesic", price: 600, category: "ဖျားနာ", stock: 0, expiryDate: "2026-12-01", image: "assets/tablets.svg" },
+    { id: 6, name: "Cough Syrup", price: 3500, category: "ဖျားနာ", stock: 15, expiryDate: "2026-06-03", image: "assets/syrup.svg" },
+    { id: 7, name: "Cetirizine", price: 500, category: "ဖျားနာ", stock: 32, expiryDate: "2026-11-22", image: "assets/tablets.svg" },
+    { id: 8, name: "ORS", price: 1200, category: "ဖျားနာ", stock: 6, expiryDate: "2026-09-16", image: "assets/tablets.svg" },
+    { id: 9, name: "Antacid", price: 2500, category: "အထွေထွေ", stock: 41, expiryDate: "2026-04-28", image: "assets/tablets.svg" },
+    { id: 10, name: "Vitamin D", price: 800, category: "ဗီတာမင်", stock: 90, expiryDate: "2027-03-14", image: "assets/vitamins.svg" },
+    { id: 11, name: "Babygesic", price: 600, category: "ဖျားနာ", stock: 13, expiryDate: "2026-07-05", image: "assets/syrup.svg" },
+    { id: 12, name: "Azithromycin", price: 3500, category: "ပဋိဇီဝဆေး", stock: 5, expiryDate: "2026-10-18", image: "assets/capsules.svg" }
 ];
 
-let cart = [];
+const state = {
+    cart: JSON.parse(localStorage.getItem("cart")) || [],
+    category: CATEGORY_ALL,
+    search: ""
+};
 
-const productGrid = document.getElementById('productGrid');
-products.forEach(p => {
-    const card = document.createElement('div');
-    card.className = 'product-card';
-    card.innerHTML = `
-        <h4>${p.name}</h4>
-        <p class="product-price">${p.price} MMK</p>
-    `;
-    card.onclick = () => addToCart(p);
-    productGrid.appendChild(card);
-});
+const productGrid = document.getElementById("productGrid");
+const searchBox = document.getElementById("searchBox");
+const cartItems = document.getElementById("cartItems");
+const emptyCart = document.getElementById("emptyCart");
+const subtotalAmount = document.getElementById("subtotalAmount");
+const taxAmount = document.getElementById("taxAmount");
+const totalAmount = document.getElementById("totalAmount");
+const receiptNo = document.getElementById("receiptNo");
+const dateTime = document.getElementById("dateTime");
+const clearCartBtn = document.getElementById("clearCartBtn");
+const checkoutBtn = document.getElementById("checkoutBtn");
+const lowStockCount = document.getElementById("lowStockCount");
+const expiryAlertCount = document.getElementById("expiryAlertCount");
+const healthyStockCount = document.getElementById("healthyStockCount");
+const categoryButtons = document.querySelectorAll(".pill");
 
-function addToCart(product) {
-    const existing = cart.find(item => item.id === product.id);
-    if (existing) {
-        existing.qty++;
-    } else {
-        cart.push({ ...product, qty: 1 });
+function formatMoney(value) {
+    return `${value.toLocaleString()} ကျပ်`;
+}
+
+function formatDate(value) {
+    return new Date(`${value}T00:00:00`).toLocaleDateString("my-MM", {
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+    });
+}
+
+function getStockInfo(stock) {
+    if (stock <= 0) {
+        return { className: "stock-out", icon: "⚠", label: "စတော့ကုန်" };
     }
+
+    if (stock <= 10) {
+        return { className: "stock-low", icon: "⚠", label: `စတော့နည်း ${stock}` };
+    }
+
+    return { className: "stock-ok", icon: "✓", label: `စတော့ ${stock}` };
+}
+
+function getExpiryInfo(expiryDate) {
+    const today = new Date();
+    const expiry = new Date(`${expiryDate}T00:00:00`);
+    const daysLeft = Math.ceil((expiry - today) / (1000 * 60 * 60 * 24));
+
+    if (daysLeft < 0) {
+        return { className: "expiry-expired", icon: "⚠", label: "သက်တမ်းကုန်" };
+    }
+
+    if (daysLeft <= 30) {
+        return { className: "expiry-soon", icon: "⚠", label: "သက်တမ်းနီး" };
+    }
+
+    return { className: "expiry-ok", icon: "✓", label: "သက်တမ်းကောင်း" };
+}
+
+function getReceiptNumber() {
+    const today = new Date();
+    const datePart = today.toISOString().slice(0, 10).replaceAll("-", "");
+    return `ဘောင်ချာ-${datePart}-${String(today.getTime()).slice(-4)}`;
+}
+
+function saveCart() {
+    localStorage.setItem("cart", JSON.stringify(state.cart));
+}
+
+function updateInventorySummary() {
+    const lowStock = products.filter((product) => product.stock <= 10).length;
+    const expiryAlerts = products.filter((product) => {
+        const expiryInfo = getExpiryInfo(product.expiryDate);
+        return expiryInfo.className === "expiry-expired" || expiryInfo.className === "expiry-soon";
+    }).length;
+    const healthy = products.filter((product) => {
+        const expiryInfo = getExpiryInfo(product.expiryDate);
+        const hasExpiryAlert = expiryInfo.className === "expiry-expired" || expiryInfo.className === "expiry-soon";
+        return product.stock > 10 && !hasExpiryAlert;
+    }).length;
+
+    lowStockCount.textContent = `⚠ စတော့နည်း: ${lowStock} မျိုး`;
+    expiryAlertCount.textContent = `⚠ သက်တမ်းကုန်/နီး: ${expiryAlerts} မျိုး`;
+    healthyStockCount.textContent = `✓ အခြေအနေကောင်း: ${healthy} မျိုး`;
+}
+
+function displayProducts() {
+    const query = state.search.trim().toLowerCase();
+    const visibleProducts = products.filter((product) => {
+        const matchesCategory = state.category === CATEGORY_ALL || product.category === state.category;
+        const matchesSearch =
+            product.name.toLowerCase().includes(query) ||
+            product.category.toLowerCase().includes(query);
+
+        return matchesCategory && matchesSearch;
+    });
+
+    productGrid.innerHTML = "";
+
+    visibleProducts.forEach((product) => {
+        const stockInfo = getStockInfo(product.stock);
+        const expiryInfo = getExpiryInfo(product.expiryDate);
+        const card = document.createElement("button");
+        card.className = "product-card";
+        card.type = "button";
+        card.innerHTML = `
+            <span class="product-image">
+                <img src="${product.image}" alt="${product.name}">
+            </span>
+            <span class="product-info">
+                <h2>${product.name}</h2>
+                <span class="product-category">${product.category}</span>
+                <span class="product-price">${formatMoney(product.price)}</span>
+            </span>
+            <span class="product-meta">
+                <span class="status-chip ${stockInfo.className}">${stockInfo.icon} ${stockInfo.label}</span>
+                <span class="status-chip ${expiryInfo.className}">${expiryInfo.icon} ${expiryInfo.label}</span>
+            </span>
+            <span class="expiry-date">သက်တမ်း: ${formatDate(product.expiryDate)}</span>
+        `;
+        card.addEventListener("click", () => addToCart(product.id));
+        productGrid.appendChild(card);
+    });
+}
+
+function addToCart(productId) {
+    const product = products.find((item) => item.id === productId);
+    const cartItem = state.cart.find((item) => item.id === productId);
+
+    if (!product) return;
+
+    if (cartItem) {
+        cartItem.qty += 1;
+    } else {
+        state.cart.push({ ...product, qty: 1 });
+    }
+
     updateCart();
+}
+
+function updateQty(productId, change) {
+    const cartItem = state.cart.find((item) => item.id === productId);
+
+    if (!cartItem) return;
+
+    cartItem.qty += change;
+
+    if (cartItem.qty <= 0) {
+        state.cart = state.cart.filter((item) => item.id !== productId);
+    }
+
+    updateCart();
+}
+
+function removeFromCart(productId) {
+    state.cart = state.cart.filter((item) => item.id !== productId);
+    updateCart();
+}
+
+function getTotals() {
+    const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const tax = Math.round(subtotal * TAX_RATE);
+
+    return {
+        subtotal,
+        tax,
+        total: subtotal + tax
+    };
 }
 
 function updateCart() {
-    const cartItems = document.getElementById('cartItems');
-    const totalAmount = document.getElementById('totalAmount');
-    cartItems.innerHTML = '';
-    let total = 0;
+    cartItems.innerHTML = "";
 
-    cart.forEach(item => {
-        total += item.price * item.qty;
-        cartItems.innerHTML += `
-            <tr>
-                <td>${item.name}</td>
-                <td>${item.qty}</td>
-                <td>${item.price * item.qty}</td>
-            </tr>
+    state.cart.forEach((item) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+            <td>
+                <span class="item-name">${item.name}</span>
+                <span class="item-unit">${formatMoney(item.price)} / တစ်ခု</span>
+            </td>
+            <td>
+                <span class="qty-control">
+                    <button class="qty-btn" type="button" aria-label="${item.name} အရေအတွက် လျှော့ရန်">-</button>
+                    <span class="qty-value">${item.qty}</span>
+                    <button class="qty-btn" type="button" aria-label="${item.name} အရေအတွက် တိုးရန်">+</button>
+                </span>
+            </td>
+            <td>${formatMoney(item.price)}</td>
+            <td>${formatMoney(item.price * item.qty)}</td>
+            <td><button class="delete-btn" type="button" aria-label="${item.name} ဖျက်ရန်">&times;</button></td>
         `;
+
+        const [decreaseBtn, increaseBtn] = row.querySelectorAll(".qty-btn");
+        decreaseBtn.addEventListener("click", () => updateQty(item.id, -1));
+        increaseBtn.addEventListener("click", () => updateQty(item.id, 1));
+        row.querySelector(".delete-btn").addEventListener("click", () => removeFromCart(item.id));
+
+        cartItems.appendChild(row);
     });
-    totalAmount.innerText = total + ' MMK';
+
+    const totals = getTotals();
+    emptyCart.classList.toggle("show", state.cart.length === 0);
+    subtotalAmount.textContent = formatMoney(totals.subtotal);
+    taxAmount.textContent = formatMoney(totals.tax);
+    totalAmount.textContent = formatMoney(totals.total);
+    saveCart();
+}
+
+function clearCart() {
+    if (state.cart.length === 0) return;
+    state.cart = [];
+    updateCart();
 }
 
 function checkout() {
-    if(cart.length === 0) return alert("ဆေးစာရင်း မရှိသေးပါ");
-    alert("ငွေသိမ်းဆည်းပြီးပါပြီ။ စုစုပေါင်း: " + document.getElementById('totalAmount').innerText);
-    cart = [];
-    updateCart();
+    if (state.cart.length === 0) {
+        alert("ဘောင်ချာမထုတ်မီ ပစ္စည်းအနည်းဆုံး တစ်ခု ထည့်ပါ။");
+        return;
+    }
+
+    window.print();
+    clearCart();
 }
+
+function updateClock() {
+    dateTime.textContent = new Date().toLocaleString("my-MM", {
+        dateStyle: "medium",
+        timeStyle: "short"
+    });
+}
+
+searchBox.addEventListener("input", (event) => {
+    state.search = event.target.value;
+    displayProducts();
+});
+
+categoryButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+        categoryButtons.forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        state.category = button.dataset.category;
+        displayProducts();
+    });
+});
+
+clearCartBtn.addEventListener("click", clearCart);
+checkoutBtn.addEventListener("click", checkout);
+
+receiptNo.textContent = getReceiptNumber();
+updateClock();
+updateInventorySummary();
+displayProducts();
+updateCart();
+setInterval(updateClock, 30000);
