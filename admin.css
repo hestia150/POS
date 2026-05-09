@@ -1,0 +1,383 @@
+:root {
+    --bg: #f4f7f6;
+    --panel: #ffffff;
+    --ink: #1f2933;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --brand: #178a52;
+    --brand-dark: #0f6f40;
+    --warning: #b45309;
+    --warning-bg: #fffbeb;
+    --danger: #b91c1c;
+    --danger-bg: #fef2f2;
+    --good: #166534;
+    --good-bg: #f0fdf4;
+    --app-font: "Pyidaungsu", "Myanmar Text", "Noto Sans Myanmar", "Padauk", "Segoe UI", Tahoma, sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--bg);
+    font-family: var(--app-font);
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+.admin-shell {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    min-height: 100vh;
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px;
+    color: #fff;
+    background: #263645;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.brand-mark {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border-radius: 8px;
+    color: #fff;
+    background: var(--brand);
+    font-weight: 900;
+}
+
+.sidebar-brand h1,
+.sidebar-brand p,
+.admin-header h2,
+.panel h3 {
+    margin: 0;
+}
+
+.sidebar-brand h1 {
+    font-size: 19px;
+}
+
+.sidebar-brand p {
+    margin-top: 3px;
+    color: #cbd5e1;
+    font-size: 12px;
+}
+
+.sidebar-nav {
+    display: grid;
+    gap: 8px;
+}
+
+.nav-link {
+    padding: 12px 14px;
+    border-radius: 8px;
+    color: #dbeafe;
+    text-decoration: none;
+    font-weight: 700;
+    transition: background 160ms ease, color 160ms ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.back-link {
+    margin-top: 16px;
+    background: rgba(245, 158, 11, 0.18);
+}
+
+.admin-main {
+    display: grid;
+    align-content: start;
+    gap: 20px;
+    padding: 24px;
+    overflow-x: hidden;
+}
+
+.admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.admin-header h2 {
+    font-size: 28px;
+}
+
+.eyebrow {
+    margin: 0 0 4px;
+    color: var(--brand);
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.admin-status,
+.status-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.admin-status,
+.status-good {
+    color: var(--good);
+    background: var(--good-bg);
+}
+
+.status-warning {
+    color: var(--warning);
+    background: var(--warning-bg);
+}
+
+.status-danger {
+    color: var(--danger);
+    background: var(--danger-bg);
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.stat-card,
+.panel {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+    box-shadow: 0 8px 20px rgba(31, 41, 51, 0.05);
+}
+
+.stat-card {
+    padding: 18px;
+}
+
+.stat-card span {
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.stat-card strong {
+    display: block;
+    margin-top: 10px;
+    font-size: 28px;
+}
+
+.stat-card.warning {
+    border-color: #fde68a;
+    background: #fffdf4;
+}
+
+.stat-card.danger {
+    border-color: #fecaca;
+    background: #fff7f7;
+}
+
+.panel {
+    padding: 18px;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.product-form {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(130px, 1fr));
+    gap: 12px;
+    align-items: end;
+}
+
+.product-form label {
+    display: grid;
+    gap: 6px;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.product-form input,
+.product-form select {
+    width: 100%;
+    height: 42px;
+    padding: 0 11px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+}
+
+.product-form input:focus,
+.product-form select:focus {
+    outline: 3px solid rgba(23, 138, 82, 0.14);
+    border-color: var(--brand);
+}
+
+.primary-btn,
+.ghost-btn,
+.edit-btn,
+.delete-btn {
+    height: 42px;
+    border: 0;
+    border-radius: 8px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 160ms ease, background 160ms ease;
+}
+
+.primary-btn:hover,
+.ghost-btn:hover,
+.edit-btn:hover,
+.delete-btn:hover {
+    transform: translateY(-1px);
+}
+
+.primary-btn {
+    color: #fff;
+    background: var(--brand);
+}
+
+.primary-btn:hover {
+    background: var(--brand-dark);
+}
+
+.ghost-btn {
+    padding: 0 14px;
+    color: #475569;
+    background: #e8edf2;
+}
+
+.edit-btn,
+.delete-btn {
+    height: 34px;
+    padding: 0 10px;
+}
+
+.edit-btn {
+    color: #1d4ed8;
+    background: #eff6ff;
+}
+
+.delete-btn {
+    color: var(--danger);
+    background: var(--danger-bg);
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.admin-table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.admin-table th,
+.admin-table td {
+    padding: 13px 12px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.admin-table th {
+    color: var(--muted);
+    background: #f8fafc;
+    font-size: 12px;
+    text-transform: uppercase;
+}
+
+.admin-table tr.low-stock td {
+    background: #fffdf4;
+}
+
+.admin-table tr.expired td {
+    background: #fff7f7;
+}
+
+.action-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.empty-row {
+    color: var(--muted);
+    text-align: center;
+}
+
+@media (max-width: 1050px) {
+    .admin-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        position: static;
+    }
+
+    .sidebar-nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .product-form {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 640px) {
+    .admin-main,
+    .sidebar {
+        padding: 16px;
+    }
+
+    .admin-header,
+    .panel-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .sidebar-nav,
+    .dashboard-grid,
+    .product-form {
+        grid-template-columns: 1fr;
+    }
+}

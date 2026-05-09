@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharmacy POS Admin</title>
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <div class="admin-shell">
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <span class="brand-mark">POS</span>
+                <div>
+                    <h1>Admin Panel</h1>
+                    <p>Lwin Family Pharmacy</p>
+                </div>
+            </div>
+            <nav class="sidebar-nav" aria-label="Admin navigation">
+                <a class="nav-link active" href="#dashboard">Dashboard</a>
+                <a class="nav-link" href="#products">Product Management</a>
+                <a class="nav-link" href="#inventory">Inventory Table</a>
+                <a class="nav-link" href="#sales">Sales History</a>
+                <a class="nav-link back-link" href="index.html">Back to POS</a>
+            </nav>
+        </aside>
+
+        <main class="admin-main">
+            <header class="admin-header">
+                <div>
+                    <p class="eyebrow">Admin Role</p>
+                    <h2>Pharmacy Management</h2>
+                </div>
+                <span class="admin-status">Admin</span>
+            </header>
+
+            <section class="dashboard-grid" id="dashboard" aria-label="Dashboard summary">
+                <article class="stat-card">
+                    <span>Total Products</span>
+                    <strong id="totalProducts">0</strong>
+                </article>
+                <article class="stat-card">
+                    <span>Total Sales</span>
+                    <strong id="totalSales">0 ကျပ်</strong>
+                </article>
+                <article class="stat-card warning">
+                    <span>Low Stock Products</span>
+                    <strong id="lowStockProducts">0</strong>
+                </article>
+                <article class="stat-card danger">
+                    <span>Expired Products</span>
+                    <strong id="expiredProducts">0</strong>
+                </article>
+            </section>
+
+            <section class="panel" id="products">
+                <div class="panel-header">
+                    <div>
+                        <p class="eyebrow">Product Management</p>
+                        <h3 id="formTitle">Add Product</h3>
+                    </div>
+                    <button class="ghost-btn" type="button" id="resetFormBtn">New Product</button>
+                </div>
+
+                <form class="product-form" id="productForm">
+                    <input type="hidden" id="productId">
+                    <label>
+                        <span>Product Name</span>
+                        <input type="text" id="productName" placeholder="e.g. Paracetamol" required>
+                    </label>
+                    <label>
+                        <span>Price</span>
+                        <input type="number" id="productPrice" placeholder="Price in kyat" min="0" required>
+                    </label>
+                    <label>
+                        <span>Stock Quantity</span>
+                        <input type="number" id="productStock" placeholder="Quantity" min="0" required>
+                    </label>
+                    <label>
+                        <span>Expired Date</span>
+                        <input type="date" id="productExpiry" required>
+                    </label>
+                    <label>
+                        <span>Category</span>
+                        <select id="productCategory">
+                            <option value="ဖျားနာ">ဖျားနာ</option>
+                            <option value="ဗီတာမင်">ဗီတာမင်</option>
+                            <option value="ပဋိဇီဝဆေး">ပဋိဇီဝဆေး</option>
+                            <option value="အထွေထွေ">အထွေထွေ</option>
+                        </select>
+                    </label>
+                    <button class="primary-btn" type="submit" id="saveProductBtn">Add Product</button>
+                </form>
+            </section>
+
+            <section class="panel" id="inventory">
+                <div class="panel-header">
+                    <div>
+                        <p class="eyebrow">Simple Inventory Table</p>
+                        <h3>Product Information</h3>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Product Name</th>
+                                <th>Price</th>
+                                <th>Stock Quantity</th>
+                                <th>Expired Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTable"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel" id="sales">
+                <div class="panel-header">
+                    <div>
+                        <p class="eyebrow">Sales History Table</p>
+                        <h3>Recent Sales</h3>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>Receipt No</th>
+                                <th>Date</th>
+                                <th>Items</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salesTable"></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>

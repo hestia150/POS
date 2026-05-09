@@ -1,7 +1,7 @@
 const TAX_RATE = 0;
 const CATEGORY_ALL = "အားလုံး";
 
-const products = [
+const defaultProducts = [
     { id: 1, name: "Paracetamol", price: 500, category: "ဖျားနာ", stock: 120, expiryDate: "2027-02-18", image: "assets/tablets.svg" },
     { id: 2, name: "Decolgen", price: 1200, category: "ဖျားနာ", stock: 8, expiryDate: "2026-08-12", image: "assets/capsules.svg" },
     { id: 3, name: "Amoxicillin", price: 2500, category: "ပဋိဇီဝဆေး", stock: 24, expiryDate: "2026-05-21", image: "assets/capsules.svg" },
@@ -16,10 +16,39 @@ const products = [
     { id: 12, name: "Azithromycin", price: 3500, category: "ပဋိဇီဝဆေး", stock: 5, expiryDate: "2026-10-18", image: "assets/capsules.svg" }
 ];
 
+function getImageForCategory(category) {
+    if (category === "ဗီတာမင်") return "assets/vitamins.svg";
+    if (category === "ပဋိဇီဝဆေး") return "assets/capsules.svg";
+    if (category === "ဖျားနာ") return "assets/tablets.svg";
+    return "assets/syrup.svg";
+}
+
+function normalizeProduct(product) {
+    return {
+        ...product,
+        price: Number(product.price) || 0,
+        stock: Number(product.stock) || 0,
+        expiryDate: product.expiryDate || "2027-12-31",
+        image: product.image || getImageForCategory(product.category)
+    };
+}
+
+function loadProducts() {
+    const savedProducts = JSON.parse(localStorage.getItem("products")) || [];
+    const sourceProducts = savedProducts.length > 0 ? savedProducts : defaultProducts;
+    const normalizedProducts = sourceProducts.map(normalizeProduct);
+
+    localStorage.setItem("products", JSON.stringify(normalizedProducts));
+    return normalizedProducts;
+}
+
+let products = loadProducts();
+
 const state = {
     cart: JSON.parse(localStorage.getItem("cart")) || [],
     category: CATEGORY_ALL,
     condition: "all",
+    role: "user",
     search: ""
 };
 
@@ -34,6 +63,14 @@ const receiptNo = document.getElementById("receiptNo");
 const dateTime = document.getElementById("dateTime");
 const clearCartBtn = document.getElementById("clearCartBtn");
 const checkoutBtn = document.getElementById("checkoutBtn");
+const adminBtn = document.getElementById("adminBtn");
+const adminModal = document.getElementById("adminModal");
+const closeAdminModal = document.getElementById("closeAdminModal");
+const adminLoginForm = document.getElementById("adminLoginForm");
+const adminUsername = document.getElementById("adminUsername");
+const adminPassword = document.getElementById("adminPassword");
+const adminLoginMessage = document.getElementById("adminLoginMessage");
+const roleBadge = document.getElementById("roleBadge");
 const lowStockCount = document.getElementById("lowStockCount");
 const expiryAlertCount = document.getElementById("expiryAlertCount");
 const healthyStockCount = document.getElementById("healthyStockCount");
@@ -282,14 +319,51 @@ function clearCart() {
     updateCart();
 }
 
+function saveSaleHistory() {
+    const totals = getTotals();
+    const sales = JSON.parse(localStorage.getItem("salesHistory")) || [];
+
+    sales.push({
+        receiptNo: receiptNo.textContent,
+        date: new Date().toISOString(),
+        items: state.cart.map((item) => ({
+            id: item.id,
+            name: item.name,
+            qty: item.qty,
+            price: item.price
+        })),
+        total: totals.total
+    });
+
+    localStorage.setItem("salesHistory", JSON.stringify(sales));
+}
+
+function reduceProductStockAfterSale() {
+    products = products.map((product) => {
+        const soldItem = state.cart.find((item) => item.id === product.id);
+        if (!soldItem) return product;
+
+        return {
+            ...product,
+            stock: Math.max(0, product.stock - soldItem.qty)
+        };
+    });
+
+    localStorage.setItem("products", JSON.stringify(products));
+}
+
 function checkout() {
     if (state.cart.length === 0) {
         alert("ဘောင်ချာမထုတ်မီ ပစ္စည်းအနည်းဆုံး တစ်ခု ထည့်ပါ။");
         return;
     }
 
+    saveSaleHistory();
+    reduceProductStockAfterSale();
     window.print();
     clearCart();
+    updateInventorySummary();
+    displayProducts();
 }
 
 function updateClock() {
@@ -297,6 +371,30 @@ function updateClock() {
         dateStyle: "medium",
         timeStyle: "short"
     });
+}
+
+function setRole(role) {
+    state.role = role;
+    const isAdmin = role === "admin";
+
+    document.body.classList.toggle("admin-role", isAdmin);
+    roleBadge.textContent = isAdmin ? "Admin" : "User";
+    adminBtn.textContent = isAdmin ? "Admin Mode" : "Admin Login";
+}
+
+function openAdminModal() {
+    adminModal.classList.add("show");
+    adminModal.setAttribute("aria-hidden", "false");
+    adminLoginMessage.textContent = "Use admin / 123 to change this UI into admin role.";
+    adminLoginMessage.classList.remove("error");
+    adminUsername.focus();
+}
+
+function closeAdminLogin() {
+    adminModal.classList.remove("show");
+    adminModal.setAttribute("aria-hidden", "true");
+    adminLoginForm.reset();
+    adminBtn.focus();
 }
 
 searchBox.addEventListener("input", (event) => {
@@ -331,8 +429,41 @@ inventoryButtons.forEach((button) => {
 
 clearCartBtn.addEventListener("click", clearCart);
 checkoutBtn.addEventListener("click", checkout);
+adminBtn.addEventListener("click", openAdminModal);
+closeAdminModal.addEventListener("click", closeAdminLogin);
+
+adminModal.addEventListener("click", (event) => {
+    if (event.target === adminModal) {
+        closeAdminLogin();
+    }
+});
+
+adminLoginForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const username = adminUsername.value.trim();
+    const password = adminPassword.value;
+
+    if (username === "admin" && password === "123") {
+        setRole("admin");
+        sessionStorage.setItem("posRole", "admin");
+        closeAdminLogin();
+        window.location.href = "admin.html";
+        return;
+    }
+
+    adminLoginMessage.textContent = "Username သို့မဟုတ် Password မှားနေပါသည်။";
+    adminLoginMessage.classList.add("error");
+    adminPassword.select();
+});
+
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && adminModal.classList.contains("show")) {
+        closeAdminLogin();
+    }
+});
 
 receiptNo.textContent = getReceiptNumber();
+setRole(sessionStorage.getItem("posRole") === "admin" ? "admin" : "user");
 updateClock();
 updateInventorySummary();
 displayProducts();

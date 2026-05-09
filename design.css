@@ -255,9 +255,11 @@ input {
 .billing-panel {
     display: flex;
     min-width: 0;
+    height: 100vh;
     flex-direction: column;
     gap: 16px;
     padding: 24px;
+    overflow-y: auto;
     background: var(--panel);
     box-shadow: -2px 0 18px rgba(31, 41, 51, 0.06);
 }
@@ -289,10 +291,54 @@ input {
     text-align: right;
 }
 
+.bill-header-actions {
+    display: grid;
+    gap: 8px;
+    justify-items: end;
+}
+
+.role-badge {
+    min-width: 68px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    color: #475569;
+    background: #e8edf2;
+    font-size: 12px;
+    font-weight: 800;
+    text-align: center;
+}
+
+body.admin-role .role-badge {
+    color: #166534;
+    background: #dcfce7;
+}
+
+.admin-btn {
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid #d6dde4;
+    border-radius: 8px;
+    color: var(--brand);
+    background: #f0fdf4;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.admin-btn:hover {
+    border-color: var(--brand);
+    background: #dcfce7;
+}
+
+body.admin-role .admin-btn {
+    color: #fff;
+    border-color: var(--brand);
+    background: var(--brand);
+}
+
 .receipt-card {
     display: flex;
-    flex: 1;
-    min-height: 0;
+    flex: 0 0 auto;
     flex-direction: column;
     border: 1px solid var(--line);
     border-radius: 8px;
@@ -332,9 +378,7 @@ input {
 
 .cart-container {
     position: relative;
-    flex: 1;
-    min-height: 180px;
-    overflow-y: auto;
+    overflow: visible;
 }
 
 .cart-table {
@@ -441,7 +485,7 @@ input {
 
 .empty-cart {
     display: none;
-    margin: 42px 0;
+    margin: 22px 0;
     color: var(--muted);
     text-align: center;
 }
@@ -491,6 +535,10 @@ input {
     display: grid;
     grid-template-columns: 112px 1fr;
     gap: 10px;
+    position: sticky;
+    bottom: 0;
+    padding-top: 4px;
+    background: var(--panel);
 }
 
 .secondary-btn,
@@ -521,6 +569,98 @@ input {
     background: var(--brand-dark);
 }
 
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.42);
+}
+
+.modal-backdrop.show {
+    display: flex;
+}
+
+.login-modal {
+    width: min(420px, 100%);
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.24);
+}
+
+.modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 20px 14px;
+    border-bottom: 1px solid var(--line);
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.modal-close {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 8px;
+    color: #64748b;
+    background: #f1f5f9;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.modal-close:hover {
+    color: var(--danger);
+    background: var(--danger-bg);
+}
+
+.login-form {
+    display: grid;
+    gap: 14px;
+    padding: 18px 20px 20px;
+}
+
+.login-form label {
+    display: grid;
+    gap: 6px;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.login-form input {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border: 1px solid #cfd6dd;
+    border-radius: 8px;
+    color: var(--ink);
+}
+
+.login-form input:focus {
+    outline: 3px solid rgba(23, 138, 82, 0.16);
+    border-color: var(--brand);
+}
+
+.login-hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.login-hint.error {
+    color: var(--danger);
+    font-weight: 700;
+}
+
 @media (max-width: 900px) {
     .main-container {
         grid-template-columns: 1fr;
@@ -532,18 +672,31 @@ input {
     }
 
     .billing-panel {
-        min-height: 720px;
+        height: auto;
+        min-height: 0;
     }
 }
 
 @media print {
+    @page {
+        size: 80mm 120mm;
+        margin: 0;
+    }
+
+    * {
+        box-shadow: none !important;
+    }
+
     body {
+        width: 80mm;
+        min-width: 0;
         background: #fff;
     }
 
     .product-panel,
     .bill-header,
     .bill-actions,
+    .modal-backdrop,
     .action-col,
     .cart-table th:last-child,
     .cart-table td:last-child {
@@ -559,26 +712,37 @@ input {
         display: block;
         width: 80mm;
         padding: 0;
+        height: auto;
+        overflow: visible;
         box-shadow: none;
     }
 
     .receipt-card {
+        width: 80mm;
         border: 0;
         border-radius: 0;
     }
 
+    .receipt-top {
+        padding: 8px 4mm 6px;
+    }
+
+    .receipt-meta {
+        padding: 6px 4mm;
+    }
+
     .cart-container {
         overflow: visible;
-        min-height: auto;
+        max-height: none;
     }
 
     .cart-table {
-        font-size: 11px;
+        font-size: 10px;
     }
 
     .cart-table th,
     .cart-table td {
-        padding: 6px 3px;
+        padding: 4px 2mm;
     }
 
     .qty-control {
@@ -591,6 +755,14 @@ input {
     }
 
     .summary-section {
-        padding: 10px 0;
+        padding: 7px 4mm;
+    }
+
+    .receipt-note {
+        padding: 6px 4mm 8px;
+    }
+
+    .empty-cart.show {
+        display: none;
     }
 }
